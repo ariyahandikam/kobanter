@@ -1,0 +1,19 @@
+{
+  "name": "kobanter-face-service",
+  "version": "0.1.0-poc",
+  "private": true,
+  "type": "module",
+  "description": "Stateless internal Face Recognition & Liveness service (PoC) untuk KOBANTER Integrated System",
+  "engines": {
+    "node": ">=18.0.0 <23.0.0"
+  },
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "@tensorflow/tfjs": "^4.22.0",
+    "@tensorflow/tfjs-backend-wasm": "^4.22.0",
+    "@vladmandic/human": "^3.3.5",
+    "jpeg-js": "^0.4.4"
+  }
+}
