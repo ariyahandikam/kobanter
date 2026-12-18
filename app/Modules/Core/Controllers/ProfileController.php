@@ -53,6 +53,24 @@ class ProfileController extends Controller
             ->with('success', 'Password berhasil diperbarui.');
     }
 
+    public function keepTemporaryPassword(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        if ($user->must_change_password) {
+            $user->forceFill([
+                'must_change_password' => false,
+                'temp_password_expires_at' => null,
+            ])->save();
+
+            AuditLogger::log('core', 'auth.temp_password_kept', $user);
+        }
+
+        return redirect()
+            ->route('dashboard')
+            ->with('success', 'Anda melanjutkan dengan password yang ada. Anda tetap dapat mengubah password kapan saja melalui menu Pengaturan Password.');
+    }
+
     public function streamPhoto(Request $request, User $user, PrivateFileService $files): Response
     {
         $viewer = $request->user();

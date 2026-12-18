@@ -7,7 +7,9 @@ use App\Models\User;
 use App\Modules\Attendance\Models\AttendanceFaceProfile;
 use App\Modules\Attendance\Models\AttendanceLocation;
 use App\Modules\Attendance\Models\AttendanceSession;
+use App\Modules\Attendance\Services\AttendanceService;
 use App\Modules\Core\Models\RegistrationRequest;
+use App\Modules\Recruitment\Models\DriverApplication;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -45,6 +47,18 @@ class DashboardController extends Controller
         $checkedInCount = $checkedInDriverIds->count();
         $notCheckedInCount = max(0, $activeDriversCount - $checkedInCount);
 
+        $checkedOutCount = AttendanceSession::query()
+            ->whereDate('work_date', $today)
+            ->whereNotNull('check_out_at')
+            ->distinct('user_id')
+            ->count('user_id');
+
+        $stillOnDutyCount = AttendanceSession::query()
+            ->whereDate('work_date', $today)
+            ->where('status', 'open')
+            ->distinct('user_id')
+            ->count('user_id');
+
         $lateTodayCount = AttendanceSession::query()
             ->whereDate('work_date', $today)
             ->where('late_minutes', '>', 0)
@@ -63,6 +77,7 @@ class DashboardController extends Controller
             ->count();
 
         $pendingRegistrationsCount = RegistrationRequest::where('status', 'pending')->count();
+        $pendingRecruitmentCount = DriverApplication::whereIn('status', ['submitted', 'document_review', 'assessment'])->count();
         $pendingFacesCount = AttendanceFaceProfile::where('status', 'pending')->count();
         $activeLocationsCount = AttendanceLocation::where('is_active', true)->count();
 
@@ -78,10 +93,13 @@ class DashboardController extends Controller
             'inactiveDriversCount',
             'checkedInCount',
             'notCheckedInCount',
+            'checkedOutCount',
+            'stillOnDutyCount',
             'lateTodayCount',
             'incompleteCount',
             'needsReviewCount',
             'pendingRegistrationsCount',
+            'pendingRecruitmentCount',
             'pendingFacesCount',
             'activeLocationsCount',
             'recentSessions'
@@ -96,6 +114,8 @@ class DashboardController extends Controller
             ->count();
 
         $checkedInToday = AttendanceSession::whereDate('work_date', $today)->distinct('user_id')->count('user_id');
+        $checkedOutToday = AttendanceSession::whereDate('work_date', $today)->whereNotNull('check_out_at')->distinct('user_id')->count('user_id');
+        $stillOnDutyToday = AttendanceSession::whereDate('work_date', $today)->where('status', 'open')->distinct('user_id')->count('user_id');
         $lateToday = AttendanceSession::whereDate('work_date', $today)->where('late_minutes', '>', 0)->count();
         $incompleteTotal = AttendanceSession::where('status', 'incomplete')->count();
         $monthSessions = AttendanceSession::whereBetween('work_date', [now()->startOfMonth()->toDateString(), $today])->count();
@@ -114,6 +134,8 @@ class DashboardController extends Controller
             'today',
             'activeDriversCount',
             'checkedInToday',
+            'checkedOutToday',
+            'stillOnDutyToday',
             'lateToday',
             'incompleteTotal',
             'monthSessions',
@@ -145,6 +167,8 @@ class DashboardController extends Controller
         $latestFaceProfile = $user->faceProfiles()->latest()->first();
         $latestContract = $user->latestDriverContract()->with('certificate')->first();
         $latestCertificate = $user->latestDriverCertificate()->first();
+        $statusInfo = app(AttendanceService::class)->determineStatus($user);
+        $countdown = $activeSchedule?->schedule?->countdownPayload($statusInfo['action'], $openSession);
 
         return view('dashboard.driver', compact(
             'user',
@@ -155,7 +179,9 @@ class DashboardController extends Controller
             'activeSchedule',
             'latestFaceProfile',
             'latestContract',
-            'latestCertificate'
+            'latestCertificate',
+            'statusInfo',
+            'countdown'
         ));
     }
 }

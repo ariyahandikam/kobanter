@@ -135,7 +135,8 @@ class DriverController extends Controller
             ->route('drivers.show', $driver)
             ->with('success', "Driver {$driver->name} berhasil ditambahkan.")
             ->with('temp_password_once', $tempPlain)
-            ->with('temp_password_user', "{$driver->name} ({$driver->username})");
+            ->with('temp_password_user', "{$driver->name} ({$driver->username})")
+            ->with('temp_password_info', PasswordProvisioningService::flashPayload($driver, $tempPlain));
     }
 
     public function show(User $driver): View

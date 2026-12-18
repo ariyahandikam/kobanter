@@ -187,6 +187,23 @@ class RecruitmentController extends Controller
 
         $action = $validated['action'];
 
+        // Penegakan urutan tahap seleksi (tidak boleh lompat tahap)
+        if (! in_array($action, $application->allowedNextStages(), true)) {
+            return back()->withErrors([
+                'action' => "Tahap tidak dapat dipindahkan langsung dari '{$application->statusLabel()}' ke tahap tersebut. Ikuti urutan proses seleksi.",
+            ])->withInput();
+        }
+
+        // Untuk masuk ke Penilaian & Orientasi, berkas wajib (KTP & SIM) harus sudah diverifikasi Valid
+        if ($action === 'assessment' && $application->status !== 'assessment') {
+            $unverified = $application->unverifiedRequiredDocuments();
+            if (! empty($unverified)) {
+                return back()->withErrors([
+                    'documents' => 'Berkas wajib ('.implode(' & ', $unverified).') harus diverifikasi "Valid" terlebih dahulu sebelum lanjut ke tahap Penilaian & Orientasi.',
+                ])->withInput();
+            }
+        }
+
         if ($action === 'revision_needed' && empty(trim((string) ($validated['revision_notes'] ?? '')))) {
             return back()->withErrors(['revision_notes' => 'Catatan revisi berkas wajib diisi agar calon mengetahui bagian yang harus diperbaiki.'])->withInput();
         }
@@ -257,6 +274,16 @@ class RecruitmentController extends Controller
             'verified_by' => $request->user()->id,
             'verified_at' => now(),
         ]);
+
+        // Otomatis pindahkan dari "Diajukan" ke "Verifikasi Berkas" saat Admin mulai memverifikasi berkas
+        $application = $document->application;
+        if ($application && $application->status === 'submitted') {
+            $application->update([
+                'status' => 'document_review',
+                'reviewed_by' => $request->user()->id,
+                'reviewed_at' => now(),
+            ]);
+        }
 
         AuditLogger::log('recruitment', 'recruitment.document_verified', $document, null, [
             'document_type' => $document->document_type,

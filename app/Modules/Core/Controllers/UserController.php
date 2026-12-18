@@ -113,7 +113,8 @@ class UserController extends Controller
 
         if ($tempPlain !== null) {
             $redirect->with('temp_password_once', $tempPlain)
-                ->with('temp_password_user', "{$user->name} ({$user->username})");
+                ->with('temp_password_user', "{$user->name} ({$user->username})")
+                ->with('temp_password_info', PasswordProvisioningService::flashPayload($user, $tempPlain));
         }
 
         return $redirect;
@@ -212,6 +213,7 @@ class UserController extends Controller
         return back()
             ->with('success', "Password sementara baru untuk {$user->name} telah diterbitkan.")
             ->with('temp_password_once', $plain)
-            ->with('temp_password_user', "{$user->name} ({$user->username})");
+            ->with('temp_password_user', "{$user->name} ({$user->username})")
+            ->with('temp_password_info', PasswordProvisioningService::flashPayload($user, $plain));
     }
 }

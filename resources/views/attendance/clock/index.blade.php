@@ -43,6 +43,12 @@
                 </div>
             @endif
 
+            @if(! empty($statusInfo['schedule']))
+                @include('attendance.partials.schedule-countdown', [
+                    'countdown' => $statusInfo['schedule']->countdownPayload($statusInfo['action'], $statusInfo['open_session'] ?? null),
+                ])
+            @endif
+
             <div class="small text-muted">
                 <strong>Lokasi Tugas Aktif:</strong>
                 @if($activeLocations->isEmpty())
@@ -51,6 +57,28 @@
                     {{ $activeLocations->map(fn ($a) => $a->location?->name.' ('.$a->location?->radius_meters.'m)')->implode(', ') }}
                 @endif
             </div>
+
+            @if(! empty($statusInfo['schedule']))
+                @php $todaySch = $statusInfo['schedule']->todaySummary(); @endphp
+                <div class="small mt-2 pt-2 border-top d-flex justify-content-between align-items-center flex-wrap gap-1">
+                    <div>
+                        <strong class="text-dark"><i class="bi bi-clock me-1 text-primary"></i>Jadwal {{ $todaySch['day_name'] }}:</strong>
+                        @if($todaySch['is_working_day'])
+                            @if($todaySch['type'] === 'flexible' && $todaySch['latest_check_in'])
+                                Masuk <strong>{{ $todaySch['start_time'] }}–{{ $todaySch['latest_check_in'] }}</strong>
+                            @else
+                                Masuk <strong>{{ $todaySch['start_time'] }}</strong>
+                            @endif
+                            · Pulang <strong>{{ $todaySch['end_time'] ?? '-' }} WIB</strong>
+                        @else
+                            <span class="text-success fw-medium">Hari Libur</span>
+                        @endif
+                    </div>
+                    @if($todaySch['is_working_day'] && $todaySch['on_time_deadline'])
+                        <span class="badge bg-light text-dark border">Batas tepat waktu: {{ $todaySch['on_time_deadline'] }} WIB</span>
+                    @endif
+                </div>
+            @endif
         </div>
 
         {{-- Status Face Recognition PoC (transparan, tidak dipalsukan) --}}

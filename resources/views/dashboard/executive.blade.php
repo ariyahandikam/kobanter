@@ -5,29 +5,36 @@
 @section('page_subtitle', 'Ringkasan kehadiran Driver Angkot KOBANTER (mode baca saja) — ' . \Illuminate\Support\Carbon::parse($today)->translatedFormat('d F Y'))
 
 @section('content')
-<div class="row g-3 mb-4">
-    <div class="col-md-3">
-        <div class="kb-stat-card">
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-5 g-3 mb-4">
+    <div class="col">
+        <div class="kb-stat-card h-100">
             <div class="text-muted small">Driver Aktif</div>
             <div class="fs-3 fw-bold">{{ $activeDriversCount }}</div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="kb-stat-card">
-            <div class="text-muted small">Hadir Hari Ini</div>
+    <div class="col">
+        <div class="kb-stat-card h-100">
+            <div class="text-muted small">Sudah Check-in</div>
             <div class="fs-3 fw-bold text-success">{{ $checkedInToday }}</div>
             <div class="small text-muted">Belum hadir: {{ max(0, $activeDriversCount - $checkedInToday) }}</div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="kb-stat-card">
+    <div class="col">
+        <div class="kb-stat-card h-100">
+            <div class="text-muted small">Sudah Check-out</div>
+            <div class="fs-3 fw-bold text-info">{{ $checkedOutToday }}</div>
+            <div class="small text-muted">Masih bertugas: {{ $stillOnDutyToday }}</div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="kb-stat-card h-100">
             <div class="text-muted small">Terlambat Hari Ini</div>
             <div class="fs-3 fw-bold text-warning">{{ $lateToday }}</div>
             <div class="small text-muted">Bulan ini: {{ $monthLate }}</div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="kb-stat-card">
+    <div class="col">
+        <div class="kb-stat-card h-100">
             <div class="text-muted small">Total Sesi Bulan Ini</div>
             <div class="fs-3 fw-bold text-primary">{{ $monthSessions }}</div>
             <div class="small text-muted">Incomplete: {{ $incompleteTotal }}</div>

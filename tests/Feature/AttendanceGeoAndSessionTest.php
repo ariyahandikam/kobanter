@@ -341,4 +341,47 @@ class AttendanceGeoAndSessionTest extends TestCase
             ->assertOk()
             ->assertHeader('content-type', 'text/csv; charset=UTF-8');
     }
+
+    public function test_countdown_jadwal_dinamis_checkin_checkout_dan_lewati_hari_libur(): void
+    {
+        $schedule = AttendanceSchedule::create([
+            'name' => 'Jadwal Countdown Uji',
+            'type' => 'fixed',
+            'late_tolerance_minutes' => 15,
+            'checkin_open_before_minutes' => 60,
+            'max_sessions_per_day' => 1,
+        ]);
+
+        // Senin–Sabtu (1..6) 06:00–15:00, Minggu (7) Libur
+        foreach (range(1, 7) as $dow) {
+            AttendanceScheduleRule::create([
+                'attendance_schedule_id' => $schedule->id,
+                'day_of_week' => $dow,
+                'sequence' => 1,
+                'is_working_day' => $dow <= 6,
+                'start_time' => $dow <= 6 ? '06:00:00' : null,
+                'end_time' => $dow <= 6 ? '15:00:00' : null,
+            ]);
+        }
+
+        $schedule->load('rules');
+        $saturdayMorning = \Illuminate\Support\Carbon::parse('2026-12-19 05:30:00', config('app.timezone')); // Sabtu
+
+        // 1. Belum check-in -> target 06:00 WIB
+        $ci = $schedule->countdownPayload('check_in', null, $saturdayMorning);
+        $this->assertSame('check_in', $ci['mode']);
+        $this->assertSame('06:00 WIB', $ci['target_label']);
+        $this->assertSame('06:15 WIB', $ci['deadline_label']);
+
+        // 2. Sudah check-in -> target Check-out 15:00 WIB
+        $co = $schedule->countdownPayload('check_out', null, $saturdayMorning->copy()->setTime(10, 0));
+        $this->assertSame('check_out', $co['mode']);
+        $this->assertSame('15:00 WIB', $co['target_label']);
+
+        // 3. Sudah check-out Sabtu sore -> lewati Minggu (libur), langsung ke Senin 06:00 WIB
+        $next = $schedule->countdownPayload('completed', null, $saturdayMorning->copy()->setTime(15, 30));
+        $this->assertSame('next_check_in', $next['mode']);
+        $this->assertStringContainsString('Senin', $next['target_label']);
+        $this->assertStringContainsString('06:00 WIB', $next['target_label']);
+    }
 }

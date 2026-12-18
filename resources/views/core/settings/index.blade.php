@@ -26,6 +26,11 @@
                                 <option value="after_tolerance" @selected($setting->value === 'after_tolerance')>after_tolerance (Dihitung setelah melewati batas toleransi)</option>
                                 <option value="from_start" @selected($setting->value === 'from_start')>from_start (Dihitung dari jam masuk apabila melewati toleransi)</option>
                             </select>
+                        @elseif($setting->key === 'temp_password_mode')
+                            <select name="settings[{{ $setting->key }}]" class="form-select form-select-sm">
+                                <option value="fixed" @selected($setting->value === 'fixed')>fixed — Password Awal Seragam Sementara (tetap wajib ganti saat login pertama)</option>
+                                <option value="random" @selected($setting->value === 'random')>random — Kode Acak 12 Karakter (Paling Aman)</option>
+                            </select>
                         @elseif($setting->type === 'boolean')
                             <select name="settings[{{ $setting->key }}]" class="form-select form-select-sm">
                                 <option value="0" @selected(! in_array(strtolower((string) $setting->value), ['1', 'true', 'yes'], true))>Tidak (0)</option>

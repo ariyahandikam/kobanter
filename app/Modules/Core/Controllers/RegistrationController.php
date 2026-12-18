@@ -238,7 +238,8 @@ class RegistrationController extends Controller
             ->route('registrations.show', $registration)
             ->with('success', "Pendaftaran {$createdUser->name} disetujui dan akun telah dibuat.")
             ->with('temp_password_once', $tempPlain)
-            ->with('temp_password_user', "{$createdUser->name} ({$createdUser->username})");
+            ->with('temp_password_user', "{$createdUser->name} ({$createdUser->username})")
+            ->with('temp_password_info', PasswordProvisioningService::flashPayload($createdUser, $tempPlain));
     }
 
     public function reject(Request $request, RegistrationRequest $registration): RedirectResponse

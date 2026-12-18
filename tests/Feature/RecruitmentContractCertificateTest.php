@@ -115,6 +115,39 @@ class RecruitmentContractCertificateTest extends TestCase
         $app->refresh();
         $this->assertSame('document_review', $app->status);
 
+        // 2b. Tidak boleh lompat ke Penilaian & Orientasi sebelum berkas wajib KTP & SIM diverifikasi Valid
+        $this->actingAs($this->admin)
+            ->post(route('recruitment.applications.update-stage', $app), [
+                'action' => 'assessment',
+            ])
+            ->assertSessionHasErrors(['documents']);
+
+        // Tidak boleh lompat langsung ke Lulus Seleksi dari Verifikasi Berkas
+        $this->actingAs($this->admin)
+            ->post(route('recruitment.applications.update-stage', $app), [
+                'action' => 'passed',
+            ])
+            ->assertSessionHasErrors(['action']);
+
+        // Verifikasi berkas KTP & SIM terbaru sebagai Valid -> lalu lanjut ke Penilaian & Orientasi
+        foreach (['ktp', 'sim'] as $docType) {
+            $doc = $app->documents()->where('document_type', $docType)->latest('id')->firstOrFail();
+            $this->actingAs($this->admin)
+                ->post(route('recruitment.applications.verify-document', $doc), [
+                    'verification_status' => 'verified',
+                ])
+                ->assertSessionHas('success');
+        }
+
+        $this->actingAs($this->admin)
+            ->post(route('recruitment.applications.update-stage', $app), [
+                'action' => 'assessment',
+            ])
+            ->assertSessionHas('success');
+
+        $app->refresh();
+        $this->assertSame('assessment', $app->status);
+
         // 3. Admin mencoba meluluskan tanpa checklist wajib -> ditolak validasi
         $this->actingAs($this->admin)
             ->post(route('recruitment.applications.update-stage', $app), [

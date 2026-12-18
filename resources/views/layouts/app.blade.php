@@ -100,7 +100,7 @@
                 </a>
                 @endcan
                 <a href="{{ route('attendance.face.index') }}" class="kb-nav-link {{ request()->routeIs('attendance.face.*') ? 'active' : '' }}">
-                    <i class="bi bi-person-bounding-box"></i> Registrasi Wajah
+                    <i class="bi bi-person-bounding-box"></i> Verifikasi Wajah
                 </a>
 
                 <div class="kb-nav-section">Sistem</div>
@@ -234,16 +234,105 @@
 
         <main class="kb-content">
             @if(session('temp_password_once'))
+                @php
+                    $tpInfo = session('temp_password_info') ?? [
+                        'name' => session('temp_password_user'),
+                        'username' => null,
+                        'identity_number' => null,
+                        'phone' => null,
+                        'password' => session('temp_password_once'),
+                        'expires_at' => null,
+                    ];
+                    $loginUrl = route('login');
+                    $copyLines = [
+                        'Halo ' . ($tpInfo['name'] ?? 'Mitra KOBANTER') . ', akun KOBANTER Anda sudah aktif.',
+                        'Link Login: ' . $loginUrl,
+                    ];
+                    if (! empty($tpInfo['username'])) {
+                        $copyLines[] = 'Username: ' . $tpInfo['username'];
+                    }
+                    if (! empty($tpInfo['identity_number'])) {
+                        $copyLines[] = 'No. Identitas: ' . $tpInfo['identity_number'];
+                    }
+                    $copyLines[] = 'Password Sementara: ' . ($tpInfo['password'] ?? session('temp_password_once'));
+                    $copyLines[] = 'Catatan: Saat login pertama, Anda dapat memilih mengganti password atau tetap memakai password sementara ini' . (! empty($tpInfo['expires_at']) ? ' (berlaku untuk login pertama s/d ' . $tpInfo['expires_at'] . ').' : '.');
+                    $copyMessage = implode("\n", $copyLines);
+
+                    $waUrl = null;
+                    if (! empty($tpInfo['phone'])) {
+                        $digits = preg_replace('/\D+/', '', (string) $tpInfo['phone']);
+                        if (str_starts_with($digits, '0')) {
+                            $digits = '62' . substr($digits, 1);
+                        }
+                        if (strlen($digits) >= 9) {
+                            $waUrl = 'https://wa.me/' . $digits . '?text=' . rawurlencode($copyMessage);
+                        }
+                    }
+                @endphp
                 <div class="alert alert-warning border-warning shadow-sm d-flex align-items-start gap-2" role="alert">
                     <i class="bi bi-shield-exclamation fs-5 mt-1"></i>
                     <div class="flex-grow-1">
-                        <div class="fw-bold">Password Sementara (Hanya Ditampilkan Sekali)</div>
-                        <div class="small mb-1">Serahkan langsung kepada pengguna <strong>{{ session('temp_password_user') }}</strong>. Pengguna wajib mengganti password saat login pertama.</div>
-                        <div class="bg-white border rounded px-3 py-2 d-inline-block font-monospace fs-6 fw-bold user-select-all">
-                            {{ session('temp_password_once') }}
+                        <div class="fw-bold mb-1">Informasi Login Awal (Hanya Ditampilkan Sekali)</div>
+                        <div class="small mb-2">
+                            Serahkan langsung kepada <strong>{{ $tpInfo['name'] ?? session('temp_password_user') }}</strong>. Saat login pertama, pengguna dapat memilih mengganti password atau tetap memakai password sementara
+                            @if(! empty($tpInfo['expires_at']))
+                                (login pertama berlaku s/d <strong>{{ $tpInfo['expires_at'] }}</strong>).
+                            @else
+                                .
+                            @endif
+                        </div>
+
+                        <div class="bg-white border rounded p-3 mb-2 small" style="max-width: 520px;">
+                            <div class="row g-1">
+                                @if(! empty($tpInfo['username']))
+                                    <div class="col-5 text-muted">Username</div>
+                                    <div class="col-7 font-monospace fw-bold user-select-all">{{ $tpInfo['username'] }}</div>
+                                @endif
+                                @if(! empty($tpInfo['identity_number']))
+                                    <div class="col-5 text-muted">No. Identitas (Alternatif Login)</div>
+                                    <div class="col-7 font-monospace fw-bold user-select-all">{{ $tpInfo['identity_number'] }}</div>
+                                @endif
+                                <div class="col-5 text-muted">Password Sementara</div>
+                                <div class="col-7 font-monospace fw-bold fs-6 text-dark user-select-all">{{ $tpInfo['password'] ?? session('temp_password_once') }}</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="btn btn-sm btn-dark" id="kbCopyLoginBtn"
+                                    data-copy-text="{{ $copyMessage }}">
+                                <i class="bi bi-clipboard me-1"></i> Salin Info Login
+                            </button>
+                            @if($waUrl)
+                                <a href="{{ $waUrl }}" target="_blank" rel="noopener" class="btn btn-sm btn-success">
+                                    <i class="bi bi-whatsapp me-1"></i> Kirim via WhatsApp
+                                </a>
+                            @endif
                         </div>
                     </div>
                 </div>
+                <script>
+                    (function () {
+                        const btn = document.getElementById('kbCopyLoginBtn');
+                        if (!btn) return;
+                        btn.addEventListener('click', async function () {
+                            const text = btn.getAttribute('data-copy-text') || '';
+                            try {
+                                if (navigator.clipboard && window.isSecureContext) {
+                                    await navigator.clipboard.writeText(text);
+                                } else {
+                                    const ta = document.createElement('textarea');
+                                    ta.value = text;
+                                    document.body.appendChild(ta);
+                                    ta.select();
+                                    document.execCommand('copy');
+                                    ta.remove();
+                                }
+                                btn.innerHTML = '<i class="bi bi-check2 me-1"></i> Tersalin!';
+                                setTimeout(() => { btn.innerHTML = '<i class="bi bi-clipboard me-1"></i> Salin Info Login'; }, 2500);
+                            } catch (e) {}
+                        });
+                    })();
+                </script>
             @endif
 
             @if(session('success'))

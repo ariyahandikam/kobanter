@@ -13,10 +13,10 @@ class EnsurePasswordChanged
         $user = $request->user();
 
         if ($user && $user->must_change_password) {
-            if (! $request->routeIs('password.change', 'password.change.update', 'logout')) {
+            if (! $request->routeIs('password.change', 'password.change.update', 'password.change.keep', 'logout')) {
                 return redirect()
                     ->route('password.change')
-                    ->with('warning', 'Anda menggunakan password sementara. Wajib ganti password sebelum menggunakan sistem.');
+                    ->with('warning', 'Anda masuk menggunakan password sementara. Pilih apakah ingin mengganti password sekarang atau tetap memakai password yang ada.');
             }
         }
 

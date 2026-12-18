@@ -4,6 +4,7 @@ namespace App\Modules\Recruitment\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Modules\Core\Services\PasswordProvisioningService;
 use App\Modules\Core\Services\PrivateFileService;
 use App\Modules\Recruitment\Models\DriverApplication;
 use App\Modules\Recruitment\Models\DriverContract;
@@ -194,7 +195,8 @@ class ContractController extends Controller
 
         if ($res['temp_password']) {
             $redirect->with('temp_password_once', $res['temp_password'])
-                ->with('temp_password_user', "{$res['contract']->user->name} ({$res['contract']->user->username})");
+                ->with('temp_password_user', "{$res['contract']->user->name} ({$res['contract']->user->username})")
+                ->with('temp_password_info', PasswordProvisioningService::flashPayload($res['contract']->user, $res['temp_password']));
         }
 
         return $redirect;

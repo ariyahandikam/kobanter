@@ -24,6 +24,7 @@ Route::middleware(['web', 'auth', 'active.user'])->group(function () {
     // Halaman ganti password tetap bisa diakses saat must_change_password = true
     Route::get('/pengaturan-password', [ProfileController::class, 'editPassword'])->name('password.change');
     Route::put('/pengaturan-password', [ProfileController::class, 'updatePassword'])->name('password.change.update');
+    Route::post('/pengaturan-password/tetap-pakai', [ProfileController::class, 'keepTemporaryPassword'])->name('password.change.keep');
 
     // Area utama setelah password sementara diganti
     Route::middleware(['password.changed'])->group(function () {

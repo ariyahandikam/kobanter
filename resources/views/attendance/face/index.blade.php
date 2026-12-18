@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Registrasi Wajah & Approval')
-@section('page_title', 'Manajemen Registrasi Wajah')
+@section('title', 'Verifikasi & Approval Wajah')
+@section('page_title', 'Verifikasi & Approval Wajah')
 @section('page_subtitle', 'Verifikasi berdampingan, deteksi indikasi duplikat 1:N, persetujuan (termasuk override kembar beralasan), dan pencabutan data biometrik')
 
 @section('content')

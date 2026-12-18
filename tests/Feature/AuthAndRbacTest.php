@@ -95,6 +95,16 @@ class AuthAndRbacTest extends TestCase
             ->get('/dashboard')
             ->assertRedirect(route('password.change'));
 
+        // Pengguna boleh memilih tetap memakai password sementara saat login pertama
+        $this->actingAs($tempUser)
+            ->post(route('password.change.keep'))
+            ->assertRedirect(route('dashboard'));
+
+        $tempUser->refresh();
+        $this->assertFalse($tempUser->must_change_password);
+        $this->assertNull($tempUser->temp_password_expires_at);
+        $this->actingAs($tempUser)->get('/dashboard')->assertOk();
+
         $expiredUser = $this->makeUser([
             'username' => 'sopir_expired',
             'must_change_password' => true,

@@ -15,9 +15,9 @@
     </div>
 @endif
 
-<div class="row g-3 mb-4">
-    <div class="col-sm-6 col-xl-3">
-        <div class="kb-stat-card d-flex align-items-center justify-content-between">
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-5 g-3 mb-4">
+    <div class="col">
+        <div class="kb-stat-card h-100 d-flex align-items-center justify-content-between">
             <div>
                 <div class="text-muted small">Driver Aktif</div>
                 <div class="fs-3 fw-bold">{{ $activeDriversCount }}</div>
@@ -26,18 +26,28 @@
             <span class="kb-stat-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-truck-front"></i></span>
         </div>
     </div>
-    <div class="col-sm-6 col-xl-3">
-        <div class="kb-stat-card d-flex align-items-center justify-content-between">
+    <div class="col">
+        <div class="kb-stat-card h-100 d-flex align-items-center justify-content-between">
             <div>
-                <div class="text-muted small">Sudah Check-in Hari Ini</div>
+                <div class="text-muted small">Sudah Check-in</div>
                 <div class="fs-3 fw-bold text-success">{{ $checkedInCount }}</div>
                 <div class="small text-muted">Belum check-in: {{ $notCheckedInCount }}</div>
             </div>
             <span class="kb-stat-icon bg-success bg-opacity-10 text-success"><i class="bi bi-check-circle"></i></span>
         </div>
     </div>
-    <div class="col-sm-6 col-xl-3">
-        <div class="kb-stat-card d-flex align-items-center justify-content-between">
+    <div class="col">
+        <div class="kb-stat-card h-100 d-flex align-items-center justify-content-between">
+            <div>
+                <div class="text-muted small">Sudah Check-out</div>
+                <div class="fs-3 fw-bold text-info">{{ $checkedOutCount }}</div>
+                <div class="small text-muted">Masih bertugas: {{ $stillOnDutyCount }}</div>
+            </div>
+            <span class="kb-stat-icon bg-info bg-opacity-10 text-info"><i class="bi bi-box-arrow-right"></i></span>
+        </div>
+    </div>
+    <div class="col">
+        <div class="kb-stat-card h-100 d-flex align-items-center justify-content-between">
             <div>
                 <div class="text-muted small">Terlambat Hari Ini</div>
                 <div class="fs-3 fw-bold text-warning">{{ $lateTodayCount }}</div>
@@ -46,12 +56,12 @@
             <span class="kb-stat-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-clock-history"></i></span>
         </div>
     </div>
-    <div class="col-sm-6 col-xl-3">
-        <div class="kb-stat-card d-flex align-items-center justify-content-between">
+    <div class="col">
+        <div class="kb-stat-card h-100 d-flex align-items-center justify-content-between">
             <div>
                 <div class="text-muted small">Perlu Review Admin</div>
                 <div class="fs-3 fw-bold text-danger">{{ $needsReviewCount }}</div>
-                <div class="small text-muted">Wajah: {{ $pendingFacesCount }} · Daftar: {{ $pendingRegistrationsCount }}</div>
+                <div class="small text-muted">Wajah: {{ $pendingFacesCount }} · Rekrut: {{ $pendingRecruitmentCount }}</div>
             </div>
             <span class="kb-stat-icon bg-danger bg-opacity-10 text-danger"><i class="bi bi-clipboard-check"></i></span>
         </div>
@@ -119,8 +129,12 @@
                     <span class="badge rounded-pill {{ $needsReviewCount > 0 ? 'bg-danger' : 'bg-secondary' }}">{{ $needsReviewCount }}</span>
                 </a>
                 <a href="{{ route('attendance.face.index') }}" class="list-group-item list-group-item-action px-0 d-flex justify-content-between align-items-center">
-                    <span><i class="bi bi-person-bounding-box text-primary me-2"></i>Persetujuan Registrasi Wajah</span>
+                    <span><i class="bi bi-person-bounding-box text-primary me-2"></i>Verifikasi &amp; Approval Wajah</span>
                     <span class="badge rounded-pill {{ $pendingFacesCount > 0 ? 'bg-primary' : 'bg-secondary' }}">{{ $pendingFacesCount }}</span>
+                </a>
+                <a href="{{ route('recruitment.applications.index') }}" class="list-group-item list-group-item-action px-0 d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-person-vcard text-info me-2"></i>Antrean Recruitment Driver</span>
+                    <span class="badge rounded-pill {{ $pendingRecruitmentCount > 0 ? 'bg-info text-dark' : 'bg-secondary' }}">{{ $pendingRecruitmentCount }}</span>
                 </a>
                 <a href="{{ route('registrations.index') }}" class="list-group-item list-group-item-action px-0 d-flex justify-content-between align-items-center">
                     <span><i class="bi bi-person-plus text-success me-2"></i>Antrean Pendaftaran Mandiri</span>
@@ -135,7 +149,7 @@
                 <div class="badge bg-success mb-2">PoC Disetujui</div>
             @else
                 <div class="badge bg-warning text-dark mb-2">Proof of Concept (PoC)</div>
-                <p class="small text-muted mb-2">Face Recognition masih dalam tahap Proof of Concept. Uji kamera dan engine verifikasi melalui menu Registrasi Wajah.</p>
+                <p class="small text-muted mb-2">Face Recognition masih dalam tahap Proof of Concept. Uji kamera dan engine verifikasi melalui menu Verifikasi Wajah.</p>
             @endif
             <a href="{{ route('attendance.face.poc') }}" class="btn btn-sm btn-outline-secondary w-100">
                 <i class="bi bi-camera-video me-1"></i> Buka Halaman Uji Kamera &amp; Face PoC
