@@ -93,6 +93,10 @@
                 <label class="form-label small fw-medium">SKCK / Domisili (Opsional)</label>
                 <input type="file" name="skck" class="form-control form-control-sm" accept=".jpg,.jpeg,.png,.pdf">
             </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-medium">Surat Keterangan Bebas Narkoba (Opsional)</label>
+                <input type="file" name="bebas_narkoba" class="form-control form-control-sm" accept=".jpg,.jpeg,.png,.pdf">
+            </div>
         </div>
 
         <div class="mt-4 d-flex gap-2">

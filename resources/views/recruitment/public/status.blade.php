@@ -56,6 +56,11 @@
                         <input type="file" name="kk" class="form-control form-control-sm mb-1" accept=".jpg,.jpeg,.png,.pdf">
                         <input type="file" name="pas_foto" class="form-control form-control-sm" accept=".jpg,.jpeg,.png">
                     </div>
+                    <div class="mb-2">
+                        <label class="form-label mb-1">Unggah Ulang SKCK / Surat Keterangan Bebas Narkoba (jika diminta)</label>
+                        <input type="file" name="skck" class="form-control form-control-sm mb-1" accept=".jpg,.jpeg,.png,.pdf">
+                        <input type="file" name="bebas_narkoba" class="form-control form-control-sm" accept=".jpg,.jpeg,.png,.pdf">
+                    </div>
                     <button type="submit" class="btn btn-warning btn-sm w-100 fw-semibold">
                         <i class="bi bi-upload me-1"></i> Kirim Berkas Perbaikan
                     </button>

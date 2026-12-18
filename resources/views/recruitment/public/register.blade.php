@@ -94,9 +94,13 @@
                 <label class="form-label small fw-medium mb-1">Pas Foto Terbaru (Opsional)</label>
                 <input type="file" name="pas_foto" class="form-control form-control-sm" accept=".jpg,.jpeg,.png">
             </div>
-            <div class="col-12">
+            <div class="col-md-6">
                 <label class="form-label small fw-medium mb-1">SKCK / Surat Domisili (Opsional)</label>
                 <input type="file" name="skck" class="form-control form-control-sm" accept=".jpg,.jpeg,.png,.pdf">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label small fw-medium mb-1">Surat Keterangan Bebas Narkoba (Opsional)</label>
+                <input type="file" name="bebas_narkoba" class="form-control form-control-sm" accept=".jpg,.jpeg,.png,.pdf">
             </div>
         </div>
 

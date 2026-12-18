@@ -67,6 +67,8 @@ class RecruitmentController extends Controller
             'sim' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
             'kk' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
             'pas_foto' => ['nullable', 'file', 'mimes:jpg,jpeg,png', 'max:3072'],
+            'skck' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
+            'bebas_narkoba' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
             'driver_license_expires_at' => ['nullable', 'date'],
         ]);
 
@@ -80,7 +82,7 @@ class RecruitmentController extends Controller
 
         $uploadedAny = false;
         DB::transaction(function () use ($request, $validated, $application, $files, &$uploadedAny) {
-            foreach (['ktp', 'sim', 'kk', 'pas_foto'] as $docType) {
+            foreach (['ktp', 'sim', 'kk', 'pas_foto', 'skck', 'bebas_narkoba'] as $docType) {
                 if ($request->hasFile($docType)) {
                     $uploadedAny = true;
                     $stored = $files->storeUploadedFile($request->file($docType), 'recruitment_docs/'.$application->id, true);
@@ -330,6 +332,7 @@ class RecruitmentController extends Controller
             'kk' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
             'pas_foto' => ['nullable', 'file', 'mimes:jpg,jpeg,png', 'max:3072'],
             'skck' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
+            'bebas_narkoba' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
         ], [
             'driver_license_expires_at.after' => 'Masa berlaku SIM harus masih aktif (setelah hari ini).',
             'ktp.required' => 'Foto/scan KTP wajib diunggah.',
@@ -357,7 +360,7 @@ class RecruitmentController extends Controller
                 'status' => 'submitted',
             ]);
 
-            foreach (['ktp', 'sim', 'kk', 'pas_foto', 'skck'] as $docType) {
+            foreach (['ktp', 'sim', 'kk', 'pas_foto', 'skck', 'bebas_narkoba'] as $docType) {
                 if ($request->hasFile($docType)) {
                     $stored = $files->storeUploadedFile($request->file($docType), 'recruitment_docs/'.$application->id, true);
                     DriverApplicationDocument::create([

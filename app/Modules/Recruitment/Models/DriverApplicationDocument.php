@@ -52,6 +52,7 @@ class DriverApplicationDocument extends Model
             'kk' => 'Kartu Keluarga (KK)',
             'pas_foto' => 'Pas Foto',
             'skck' => 'SKCK',
+            'bebas_narkoba' => 'Surat Keterangan Bebas Narkoba',
             'domisili' => 'Surat Domisili',
             default => strtoupper($this->document_type),
         };
